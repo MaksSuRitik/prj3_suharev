@@ -23,7 +23,7 @@ func GetConfiguration() Configuration {
 		DatabaseName:        getOrDefault("DB_NAME", "todo-db"),
 		DatabaseHost:        getOrDefault("DB_HOST", "127.0.0.1:5432"),
 		DatabaseUser:        getOrDefault("DB_USER", "postgres"),
-		DatabasePassword:    getOrDefault("DB_PASSWORD", "postgres"),
+		DatabasePassword:    getOrDefault("DB_PASSWORD", "0668"),
 		MigrateToVersion:    getOrDefault("MIGRATE", "latest"),
 		MigrationLocation:   getOrDefault("MIGRATION_LOCATION", "internal/infra/database/migrations"),
 		FileStorageLocation: getOrDefault("FILES_LOCATION", "file_storage"),
