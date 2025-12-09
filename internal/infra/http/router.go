@@ -109,7 +109,12 @@ func TaskRouter(r chi.Router, tc controllers.TaskController, ts app.TaskService)
 	r.Route("/tasks", func(apiRouter chi.Router) {
 		apiRouter.Post("/", tc.Save())
 		apiRouter.Get("/", tc.FindList())
-		apiRouter.With(tpom).Get("/{taskId}", tc.Find())
+
+		apiRouter.With(tpom).Route("/{taskId}", func(apiRouter chi.Router) {
+			apiRouter.Get("/", tc.Find())
+			apiRouter.Put("/", tc.Update())
+			apiRouter.Delete("/", tc.Delete())
+		})
 	})
 }
 

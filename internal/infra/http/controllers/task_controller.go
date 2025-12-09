@@ -97,3 +97,63 @@ func (c TaskController) FindList() http.HandlerFunc {
 		Success(w, tasksDto)
 	}
 }
+
+func (c TaskController) Update() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user := r.Context().Value(UserKey).(domain.User)
+		task := r.Context().Value(TaskKey).(domain.Task)
+
+		if user.Id != task.UserId {
+			err := errors.New("access denied")
+			Forbidden(w, err)
+			return
+		}
+
+		reqTask, err := requests.Bind(r, requests.TaskRequest{}, domain.Task{})
+		if err != nil {
+			log.Printf("TaskController.Update(request.Bind): %s", err)
+			BadRequest(w, err)
+			return
+		}
+
+		task.Title = reqTask.Title
+		task.Description = reqTask.Description
+		task.Deadline = reqTask.Deadline
+
+		if reqTask.Status != "" {
+			task.Status = reqTask.Status
+		}
+
+		task, err = c.taskService.Update(task)
+		if err != nil {
+			log.Printf("TaskController.Update(c.taskService.Update): %s", err)
+			InternalServerError(w, err)
+			return
+		}
+
+		var taskDto resources.TaskDto
+		Success(w, taskDto.DomainToDto(task))
+	}
+}
+
+func (c TaskController) Delete() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user := r.Context().Value(UserKey).(domain.User)
+		task := r.Context().Value(TaskKey).(domain.Task)
+
+		if user.Id != task.UserId {
+			err := errors.New("access denied")
+			Forbidden(w, err)
+			return
+		}
+
+		err := c.taskService.Delete(task.Id)
+		if err != nil {
+			log.Printf("TaskController.Delete(c.taskService.Delete): %s", err)
+			InternalServerError(w, err)
+			return
+		}
+
+		Ok(w)
+	}
+}

@@ -11,6 +11,8 @@ type TaskService interface {
 	Save(t domain.Task) (domain.Task, error)
 	FindList(tf database.TasksFilters) ([]domain.Task, error)
 	Find(id uint64) (interface{}, error)
+	Update(t domain.Task) (domain.Task, error)
+	Delete(id uint64) error
 }
 
 type taskService struct {
@@ -51,4 +53,24 @@ func (s taskService) Find(id uint64) (interface{}, error) {
 	}
 
 	return task, nil
+}
+
+func (s taskService) Update(t domain.Task) (domain.Task, error) {
+	task, err := s.taskRepo.Update(t)
+	if err != nil {
+		log.Printf("taskService.Update(s.taskRepo.Update): %s", err)
+		return domain.Task{}, err
+	}
+
+	return task, nil
+}
+
+func (s taskService) Delete(id uint64) error {
+	err := s.taskRepo.Delete(id)
+	if err != nil {
+		log.Printf("taskService.Delete(s.taskRepo.Delete): %s", err)
+		return err
+	}
+
+	return nil
 }

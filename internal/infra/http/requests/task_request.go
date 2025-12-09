@@ -7,9 +7,10 @@ import (
 )
 
 type TaskRequest struct {
-	Title       string  `json:"title" validate:"required"`
-	Description *string `json:"description"`
-	Deadline    *int64  `json:"deadline"`
+	Title       string            `json:"title" validate:"required"`
+	Description *string           `json:"description"`
+	Deadline    *int64            `json:"deadline"`
+	Status      domain.TaskStatus `json:"status"`
 }
 
 func (r TaskRequest) ToDomainModel() (interface{}, error) {
@@ -29,5 +30,6 @@ func (r TaskRequest) ToDomainModel() (interface{}, error) {
 		Title:       r.Title,
 		Description: r.Description,
 		Deadline:    dl,
+		Status:      r.Status,
 	}, nil
 }

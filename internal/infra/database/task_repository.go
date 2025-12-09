@@ -25,6 +25,8 @@ type TaskRepository interface {
 	Save(t domain.Task) (domain.Task, error)
 	FindList(tf TasksFilters) ([]domain.Task, error)
 	Find(id uint64) (domain.Task, error)
+	Update(t domain.Task) (domain.Task, error)
+	Delete(id uint64) error
 }
 
 type taskRepository struct {
@@ -64,6 +66,22 @@ func (r taskRepository) Find(id uint64) (domain.Task, error) {
 	}
 
 	return r.mapModelToDomain(t), nil
+}
+
+func (r taskRepository) Update(t domain.Task) (domain.Task, error) {
+	tsk := r.mapDomainToModel(t)
+	tsk.UpdatedDate = time.Now()
+
+	err := r.coll.Find(db.Cond{"id": tsk.Id, "deleted_date": nil}).Update(&tsk)
+	if err != nil {
+		return domain.Task{}, err
+	}
+
+	return r.mapModelToDomain(tsk), nil
+}
+
+func (r taskRepository) Delete(id uint64) error {
+	return r.coll.Find(db.Cond{"id": id, "deleted_date": nil}).Update(map[string]interface{}{"deleted_date": time.Now()})
 }
 
 type TasksFilters struct {
